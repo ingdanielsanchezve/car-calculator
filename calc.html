@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costos de Vehículo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(40, 40, 40, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .section {
+            background: rgba(50, 50, 50, 0.5);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #ff8e53;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(30, 30, 30, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #ff8e53;
+            background: rgba(30, 30, 30, 1);
+        }
+
+        .slider-container {
+            margin-bottom: 25px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .slider-value {
+            background: rgba(255, 142, 83, 0.2);
+            padding: 5px 12px;
+            border-radius: 6px;
+            color: #ff8e53;
+            font-weight: 600;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(255, 142, 83, 0.5);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 10px rgba(255, 142, 83, 0.5);
+        }
+
+        .slider-range {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        .results {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(255, 142, 83, 0.1));
+            border: 2px solid rgba(255, 142, 83, 0.3);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .intermediate-calc {
+            background: rgba(255, 142, 83, 0.05);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .total-value {
+            font-size: 3em;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .currency-btn {
+            flex: 1;
+            padding: 12px;
+            background: rgba(30, 30, 30, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .currency-btn:hover {
+            background: rgba(40, 40, 40, 0.9);
+            border-color: rgba(255, 142, 83, 0.5);
+        }
+
+        .currency-btn.active {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            border-color: #ff8e53;
+            box-shadow: 0 4px 15px rgba(255, 142, 83, 0.4);
+        }
+
+        #conversionDisplay {
+            background: rgba(255, 142, 83, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 1em;
+            color: #ff8e53;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .total-value {
+                font-size: 2.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Calculadora de Vehículo</h1>
+        <p class="subtitle">Calcula el costo total de compra e importación</p>
+
+        <!-- Campos de entrada básicos -->
+        <div class="section">
+            <h2 class="section-title">💰 Costos Básicos</h2>
+
+            <div class="input-group">
+                <label class="input-label">Tipo de Cambio AED → EUR</label>
+                <input type="number" id="tipoCambio" class="input-field" value="0.25" min="0" step="0.01" placeholder="Ej: 0.25">
+                <div class="intermediate-calc" style="margin-top: 8px;">
+                    Tasa de conversión actual (1 AED = X EUR)
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">1. Precio del Vehículo</label>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <button id="btnAED" class="currency-btn active" onclick="setCurrency('AED')">AED (درهم)</button>
+                    <button id="btnEUR" class="currency-btn" onclick="setCurrency('EUR')">EUR (€)</button>
+                </div>
+                <input type="number" id="precioVehiculo" class="input-field" value="40000" min="0" step="100">
+                <div id="conversionDisplay" class="intermediate-calc" style="margin-top: 8px;">
+                    ≈ 10,000.00€
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">2. Revisión Mecánica</label>
+                <input type="number" id="revisionMecanica" class="input-field" value="180" min="0" step="10">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">3. Documentación RTA</label>
+                <input type="number" id="documentacionRTA" class="input-field" value="500" min="0" step="10">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">4. Transporte Internacional</label>
+                <input type="number" id="transporteInternacional" class="input-field" value="2800" min="0" step="100">
+            </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="section">
+            <h2 class="section-title">⚙️ Costos Variables</h2>
+
+            <div class="slider-container">
+                <div class="slider-header">
+                    <label class="input-label">8. Homologación</label>
+                    <span class="slider-value" id="homologacionValue">2100€</span>
+                </div>
+                <input type="range" id="homologacion" class="slider" min="1200" max="3000" value="2100" step="50">
+                <div class="slider-range">
+                    <span>1200€</span>
+                    <span>3000€</span>
+                </div>
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-header">
+                    <label class="input-label">9. Modificaciones Técnicas</label>
+                    <span class="slider-value" id="modificacionesValue">600€</span>
+                </div>
+                <input type="range" id="modificaciones" class="slider" min="300" max="900" value="600" step="50">
+                <div class="slider-range">
+                    <span>300€</span>
+                    <span>900€</span>
+                </div>
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-header">
+                    <label class="input-label">10. ITV Especial</label>
+                    <span class="slider-value" id="itvValue">165€</span>
+                </div>
+                <input type="range" id="itv" class="slider" min="150" max="180" value="165" step="5">
+                <div class="slider-range">
+                    <span>150€</span>
+                    <span>180€</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resultados -->
+        <div class="section results">
+            <h2 class="section-title">📊 Cálculos e Impuestos</h2>
+
+            <div class="result-row">
+                <span class="result-label">Base IVA</span>
+                <span class="result-value" id="baseIVA">0€</span>
+            </div>
+            <div class="intermediate-calc">
+                Vehículo + Transporte + Revisión + RTA
+            </div>
+
+            <div class="result-row">
+                <span class="result-label">5. IVA (21%)</span>
+                <span class="result-value" id="iva">0€</span>
+            </div>
+
+            <div class="result-row">
+                <span class="result-label">6. DUA (10%)</span>
+                <span class="result-value" id="dua">0€</span>
+            </div>
+            <div class="intermediate-calc">
+                10% sobre el precio del vehículo
+            </div>
+
+            <div class="result-row">
+                <span class="result-label">7. Impuesto Matriculación (14.75%)</span>
+                <span class="result-value" id="impuestoMatriculacion">0€</span>
+            </div>
+            <div class="intermediate-calc">
+                14.75% sobre la Base IVA
+            </div>
+        </div>
+
+        <!-- Total -->
+        <div class="total-section">
+            <div class="total-label">💎 COSTO TOTAL</div>
+            <div class="total-value" id="costoTotal">0€</div>
+        </div>
+    </div>
+
+    <script>
+        // Estado de la moneda
+        let monedaActual = 'AED';
+
+        // Elementos del DOM
+        const tipoCambio = document.getElementById('tipoCambio');
+        const precioVehiculo = document.getElementById('precioVehiculo');
+        const revisionMecanica = document.getElementById('revisionMecanica');
+        const documentacionRTA = document.getElementById('documentacionRTA');
+        const transporteInternacional = document.getElementById('transporteInternacional');
+        const homologacion = document.getElementById('homologacion');
+        const modificaciones = document.getElementById('modificaciones');
+        const itv = document.getElementById('itv');
+        const conversionDisplay = document.getElementById('conversionDisplay');
+        const btnAED = document.getElementById('btnAED');
+        const btnEUR = document.getElementById('btnEUR');
+
+        // Elementos de resultados
+        const baseIVAEl = document.getElementById('baseIVA');
+        const ivaEl = document.getElementById('iva');
+        const duaEl = document.getElementById('dua');
+        const impuestoMatriculacionEl = document.getElementById('impuestoMatriculacion');
+        const costoTotalEl = document.getElementById('costoTotal');
+
+        // Elementos de valores de sliders
+        const homologacionValue = document.getElementById('homologacionValue');
+        const modificacionesValue = document.getElementById('modificacionesValue');
+        const itvValue = document.getElementById('itvValue');
+
+        // Función para formatear números como moneda europea
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('es-ES', {
+                style: 'currency',
+                currency: 'EUR',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        // Función para formatear números como AED
+        function formatAED(value) {
+            return new Intl.NumberFormat('es-ES', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value) + ' AED';
+        }
+
+        // Función para cambiar la moneda
+        function setCurrency(moneda) {
+            const precioActual = parseFloat(precioVehiculo.value) || 0;
+            const cambio = parseFloat(tipoCambio.value) || 0.25;
+
+            if (moneda === 'AED' && monedaActual === 'EUR') {
+                // Convertir de EUR a AED
+                precioVehiculo.value = Math.round(precioActual / cambio);
+                monedaActual = 'AED';
+                btnAED.classList.add('active');
+                btnEUR.classList.remove('active');
+            } else if (moneda === 'EUR' && monedaActual === 'AED') {
+                // Convertir de AED a EUR
+                precioVehiculo.value = Math.round(precioActual * cambio);
+                monedaActual = 'EUR';
+                btnEUR.classList.add('active');
+                btnAED.classList.remove('active');
+            }
+
+            updateConversionDisplay();
+            calcular();
+        }
+
+        // Función para actualizar el display de conversión
+        function updateConversionDisplay() {
+            const precio = parseFloat(precioVehiculo.value) || 0;
+            const cambio = parseFloat(tipoCambio.value) || 0.25;
+
+            if (monedaActual === 'AED') {
+                const precioEUR = precio * cambio;
+                conversionDisplay.textContent = `≈ ${formatCurrency(precioEUR)}`;
+                conversionDisplay.style.display = 'block';
+            } else {
+                const precioAED = precio / cambio;
+                conversionDisplay.textContent = `≈ ${formatAED(precioAED)}`;
+                conversionDisplay.style.display = 'block';
+            }
+        }
+
+        // Función para obtener el precio del vehículo en EUR
+        function getPrecioVehiculoEnEUR() {
+            const precio = parseFloat(precioVehiculo.value) || 0;
+            const cambio = parseFloat(tipoCambio.value) || 0.25;
+
+            if (monedaActual === 'AED') {
+                return precio * cambio;
+            } else {
+                return precio;
+            }
+        }
+
+        // Función para calcular todos los valores
+        function calcular() {
+            // Obtener valores de entrada (el vehículo siempre en EUR)
+            const vehiculo = getPrecioVehiculoEnEUR();
+            const revision = parseFloat(revisionMecanica.value) || 0;
+            const rta = parseFloat(documentacionRTA.value) || 0;
+            const transporte = parseFloat(transporteInternacional.value) || 0;
+            const homolog = parseFloat(homologacion.value) || 0;
+            const modif = parseFloat(modificaciones.value) || 0;
+            const itvEspecial = parseFloat(itv.value) || 0;
+
+            // Actualizar display de conversión
+            updateConversionDisplay();
+
+            // Cálculos
+            // 1. Base IVA = Vehículo + Transporte + Revisión + RTA
+            const baseIVA = vehiculo + transporte + revision + rta;
+
+            // 2. IVA = Base IVA × 21%
+            const ivaCalculado = baseIVA * 0.21;
+
+            // 3. DUA = Precio Vehículo × 10%
+            const duaCalculado = vehiculo * 0.10;
+
+            // 4. Base Matriculación = Base IVA (misma base)
+            const baseMatriculacion = baseIVA;
+
+            // 5. Impuesto Matriculación = Base Matriculación × 14.75%
+            const impuestoMatriculacionCalculado = baseMatriculacion * 0.1475;
+
+            // 6. Costo Total
+            const total = vehiculo + revision + rta + transporte +
+                         ivaCalculado + duaCalculado + impuestoMatriculacionCalculado +
+                         homolog + modif + itvEspecial;
+
+            // Actualizar UI
+            baseIVAEl.textContent = formatCurrency(baseIVA);
+            ivaEl.textContent = formatCurrency(ivaCalculado);
+            duaEl.textContent = formatCurrency(duaCalculado);
+            impuestoMatriculacionEl.textContent = formatCurrency(impuestoMatriculacionCalculado);
+            costoTotalEl.textContent = formatCurrency(total);
+        }
+
+        // Actualizar valores de sliders
+        function updateSliderValue() {
+            homologacionValue.textContent = formatCurrency(parseFloat(homologacion.value));
+            modificacionesValue.textContent = formatCurrency(parseFloat(modificaciones.value));
+            itvValue.textContent = formatCurrency(parseFloat(itv.value));
+        }
+
+        // Event listeners para campos de entrada
+        tipoCambio.addEventListener('input', calcular);
+        precioVehiculo.addEventListener('input', calcular);
+        revisionMecanica.addEventListener('input', calcular);
+        documentacionRTA.addEventListener('input', calcular);
+        transporteInternacional.addEventListener('input', calcular);
+
+        // Event listeners para sliders
+        homologacion.addEventListener('input', () => {
+            updateSliderValue();
+            calcular();
+        });
+
+        modificaciones.addEventListener('input', () => {
+            updateSliderValue();
+            calcular();
+        });
+
+        itv.addEventListener('input', () => {
+            updateSliderValue();
+            calcular();
+        });
+
+        // Calcular al cargar la página
+        updateSliderValue();
+        calcular();
+    </script>
+</body>
+</html>
